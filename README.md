@@ -137,7 +137,7 @@ has no background machinery that can fail silently.
 ## Testing
 
 ```bash
-docker compose exec backend python -m pytest    # 296 tests
+docker compose exec backend python -m pytest    # 294 tests
 docker compose exec frontend npm test           # 54 tests
 ```
 
