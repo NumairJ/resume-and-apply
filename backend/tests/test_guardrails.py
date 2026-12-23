@@ -396,7 +396,7 @@ def test_an_unfamiliar_organisation_in_the_summary_is_accepted(
     """
     resume = valid_resume()
     resume.summary = "Software engineer, previously at Goldman Sachs."
-    assert not any(v.check == "fabrication" for v in guardrails.run_all(resume, profile))
+    assert guardrails.run_all(resume, profile) == []
 
 
 # --- skill promotion ---------------------------------------------------------

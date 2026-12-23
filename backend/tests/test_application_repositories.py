@@ -93,9 +93,16 @@ def test_resume_round_trip_and_ordering(session: Session, user: User) -> None:
         "model": "claude-opus-5",
         "prompt_version": "tailor_resume.v1",
     }
-    first = resumes.create(**common)
+    # `created_at` is set explicitly because it defaults to `func.now()`, which Postgres
+    # evaluates as transaction start: both rows would tie, and the order asserted below
+    # would be an arbitrary tie-break. The newer row goes in first so that insertion
+    # order cannot pass for sorting.
+    now = datetime.now(timezone.utc)
+    second = resumes.create(
+        **{**common, "file_path": "/data/resumes/b.pdf"}, created_at=now
+    )
     # Regenerating is an explicit feature, so an application keeps several resumes.
-    second = resumes.create(**{**common, "file_path": "/data/resumes/b.pdf"})
+    first = resumes.create(**common, created_at=now - timedelta(days=1))
 
     listed = resumes.list_for_application(application.id)
     assert [r.id for r in listed] == [first.id, second.id]

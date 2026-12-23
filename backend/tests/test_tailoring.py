@@ -155,6 +155,8 @@ def test_a_rejected_attempt_is_logged_before_the_retry(profile, posting, caplog)
 
 
 def test_persistent_violations_stop_after_two_retries(profile, posting) -> None:
+    """Raising, rather than returning the last draft, is the point: bad output reaching
+    the caller is the one outcome this phase exists to prevent."""
     provider = FakeLLMProvider([broken_resume(), broken_resume(), broken_resume()])
 
     with pytest.raises(GuardrailFailure) as raised:
@@ -163,13 +165,6 @@ def test_persistent_violations_stop_after_two_retries(profile, posting) -> None:
     assert len(provider.prompts) == 3, "one attempt plus MAX_RETRIES"
     assert raised.value.attempts == 3
     assert any("Kubernetes" in str(v) for v in raised.value.violations)
-
-
-def test_bad_output_is_never_returned(profile, posting) -> None:
-    """The one outcome this phase exists to prevent."""
-    provider = FakeLLMProvider([broken_resume()] * 3)
-    with pytest.raises(GuardrailFailure):
-        tailoring.generate(profile, posting, provider)
 
 
 # --- assembly ---------------------------------------------------------------

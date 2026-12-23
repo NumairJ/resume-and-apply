@@ -314,12 +314,6 @@ def test_the_pdf_is_a_pdf() -> None:
     assert result.pdf_path.read_bytes().startswith(b"%PDF-")
 
 
-def test_hash_matches_the_file_on_disk() -> None:
-    result = render.render(a_resume(), uuid.uuid4())
-    on_disk = hashlib.sha256(result.pdf_path.read_bytes()).hexdigest()
-    assert result.content_hash == on_disk
-
-
 def test_each_render_hashes_its_own_bytes() -> None:
     """Pins why the hash is taken over the bytes written, not over a re-render.
 

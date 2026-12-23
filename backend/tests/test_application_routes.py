@@ -2,6 +2,7 @@
 
 import uuid
 from datetime import date, datetime, timedelta, timezone
+from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -148,8 +149,14 @@ def test_status_notes_and_date_are_editable(
 
 
 def test_marking_applied_fills_in_todays_date(
-    client: TestClient, posting: JobPosting
+    client: TestClient, posting: JobPosting, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """The route's clock is pinned. Comparing against a second `date.today()` taken here
+    would fail whenever midnight fell between the request and the assertion."""
+    today = date(2026, 3, 4)
+    monkeypatch.setattr(
+        "routers.applications.date", SimpleNamespace(today=lambda: today)
+    )
     application_id = client.post(
         "/applications", json={"job_posting_id": str(posting.id)}
     ).json()["id"]
@@ -157,7 +164,7 @@ def test_marking_applied_fills_in_todays_date(
     response = client.patch(
         f"/applications/{application_id}", json={"status": "applied"}
     )
-    assert response.json()["applied_at"] == date.today().isoformat()
+    assert response.json()["applied_at"] == today.isoformat()
 
 
 def test_an_existing_applied_date_is_not_overwritten(
